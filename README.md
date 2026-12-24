@@ -1,12 +1,21 @@
 # Rally
 
-Jeu de rallye en vue arrière, à jouer à la manette, en écran horizontal. Une spéciale de 2 km avec six épingles, quatre décors (savane, forêt, montagne, neige) et quatre couleurs de voiture. Aucune image : tout est fabriqué en code.
+Jeu de rallye en vue arrière, à jouer à la manette, en écran horizontal. Quatre spéciales de 2 à 2,7 km, une par décor, et quatre couleurs de voiture. Aucune image : tout est fabriqué en code.
 
 | Fichier | Rôle |
 |---|---|
 | `index.html` | La page du jeu |
 | `jeu.js` | Tout le jeu : décors, voiture, conduite, manette, son |
 | `three.min.js` | Three.js 0.150.1, bibliothèque 3D libre (licence MIT) |
+
+## Les spéciales
+
+| Décor | Spéciale | À franchir |
+|---|---|---|
+| Savane | Le canyon rouge | bosses, deux gués, arche de pierre, saut du canyon (70 km/h conseillés), grand saut |
+| Forêt | La rivière aux bouleaux | deux sauts, deux ponts de bois, un gué |
+| Montagne | Le col du Vautour | épingles, deux tunnels, un viaduc, deux ravins sans barrière |
+| Neige | Le lac gelé | pont couvert, lac gelé, tunnel, deux sauts |
 
 ## Commandes
 
@@ -33,7 +42,7 @@ Télécharger le dépôt (**Code** → **Download ZIP**), le décompresser, puis
 
 Dans `jeu.js` :
 
-- `SEG` : le tracé, une liste de `[longueur en mètres, angle en degrés]` (positif = gauche) ;
+- `STG` : les spéciales, chacune une liste de `[longueur en mètres, angle en degrés (positif = gauche), dénivelé en mètres, ouvrage, option]`. Ouvrages : `saut`, `canyon`, `bosses`, `gue`, `pont` (`bois`, `pierre`, `couvert`), `tunnel`, `ravin`, `lac`, `arche` ;
 - `DEC` : les décors et leurs couleurs ;
 - `CARS` : les couleurs de voiture ;
 - `LOOKS` : la caméra et le rendu de l'image.
