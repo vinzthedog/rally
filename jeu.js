@@ -198,6 +198,8 @@ function boot(){RD=new T.WebGLRenderer({antialias:false,powerPreference:'high-pe
  float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,sat);c=(c-.5)*con+.5;c=c*(1.-li)+li;c*=ti*br;vec2 q=v-.5;c*=1.-vig*dot(q,q)*2.;c+=(h(floor(v*rs)+fract(tm)*91.)-.5)*gr;c*=1.-sc*step(.5,fract(v.y*rs.y*.5));gl_FragColor=vec4(c,1.);}`,depthTest:false});
  PS=new T.Scene();PC=new T.Camera();const q=new T.Mesh(new T.PlaneGeometry(2,2),PM);q.frustumCulled=false;PS.add(q);CAR=buildCar();
  const n=128,[c,x]=cnv(n,n),I=x.createImageData(n,n),a=fbm(n,n,4,4,5,41);for(let i=0;i<n*n;i++){const X=(i%n)/n-.5,Y=(i/n|0)/n-.5,r=M.hypot(X,Y)*2;I.data[i*4]=I.data[i*4+1]=I.data[i*4+2]=205+a[i]*50;I.data[i*4+3]=255*cl((1-r)*1.5)*cl(a[i]*2.2-.45)*.8}x.putImageData(I,0,0);puffT=tex(c);for(let i=0;i<70;i++){const s=new T.Sprite(new T.SpriteMaterial({map:puffT,transparent:true,depthWrite:false}));s.renderOrder=4;PUFF.push(s)}}
+/* réglages du survirage : pivot aux gaz, perte d'adhérence arrière, retard du retour dans l'axe, angle (rad) où l'aide anti tête-à-queue agit */
+const OS={yaw:.55,slip:2,free:1,max:.65};
 class Game{
  constructor(L,cv){this.L=L;this.cv=cv;this.c=cv.getContext('2d');this.dec=L.dec;this.car=L.car;this.t=0;this.P=[];this.best=0;this.demo=true;this.place(8,12)}
  /* pose la voiture sur la piste, dans le bon sens */
@@ -217,8 +219,11 @@ class Game{
   if(I.b>0){if(vf>.6)a-=I.b*14*ice;else a-=I.b*5*cl(1+vf/7)}
   const dg=.9*M.min(1,M.abs(vf))+.004*vf*vf+I.m*7*ice*M.min(1,M.abs(vf))+off*(1.5+M.abs(vf)*.16)*M.min(1,M.abs(vf));vf+=a*dt;const n=dg*dt;vf=M.abs(vf)<=n&&!a?0:vf-M.sign(vf)*M.min(n,M.abs(vf));
   /* rotation : le frein à main libère l'arrière, la voiture se remet seule dans l'axe */
-  const beta=sp>3&&vf>0?M.atan2(vl,vf):0,av=M.abs(vf);let rt=this.s*M.min(av*.19,24*ice**.5/M.max(av,1))*M.sign(vf||1);rt*=1+I.m*1.1*cl(av/9)+I.b*.3*cl(av/14);rt=cl(rt,-2.9,2.9);rt+=beta*(1.5-I.m*1.1);this.r+=(rt-this.r)*M.min(1,dt*(I.m?7.5:7.5));this.h=wrap2(this.h+this.r*dt);
-  const grip=(I.m>.3?.75:3.3-.7*I.g)*ice*(off?.75:1),d=vl*(1-M.exp(-grip*dt));vl-=d;if(vf>2&&I.m<.3)vf+=M.abs(d)*.42*I.g;
+  const beta=sp>3&&vf>0?M.atan2(vl,vf):0,av=M.abs(vf);let rt=this.s*M.min(av*.19,24*ice**.5/M.max(av,1))*M.sign(vf||1);rt*=1+I.m*1.1*cl(av/9)+I.b*.3*cl(av/14);
+  /* survirage : aux gaz, les roues arrière patinent dès qu'on braque ; lever le pied ou contrebraquer fait revenir l'arrière */
+  const pw=I.g**1.3*cl((vf-2)/5)*(1-.45*cl((av-16)/20)),load=cl(M.abs(this.s)*1.1+M.abs(beta)*1.6);this.pw=(this.pw||0)+(pw*load-(this.pw||0))*M.min(1,dt*(pw*load>(this.pw||0)?6:4));rt*=1+OS.yaw*this.pw;rt=cl(rt,-2.9,2.9);
+  rt+=beta*(1.5-I.m*1.1-OS.free*this.pw*(1-I.m))+M.sign(beta)*M.max(0,M.abs(beta)-OS.max)*5*(1-I.m*.8);this.r+=(rt-this.r)*M.min(1,dt*(I.m?7.5:7.5));this.h=wrap2(this.h+this.r*dt);
+  const grip=(I.m>.3?.75:3.3-.3*I.g-OS.slip*this.pw)*ice*(off?.75:1),d=vl*(1-M.exp(-grip*dt));vl-=d;if(vf>2&&I.m<.3)vf+=M.abs(d)*.42*I.g;
   /* la vitesse garde sa direction pendant que la voiture pivote : c'est la glisse */
   this.vx=vf*sh+vl*kh;this.vz=vf*kh-vl*sh;this.x+=this.vx*dt;this.z+=this.vz*dt;
   this.q=proj(this.x,this.z,this.q);let u=offs(this.x,this.z,this.q);if(M.abs(u)>5){const q=M.sign(u),t=th(this.q),nx=Co(t)*q,nz=-S(t)*q,vn=this.vx*nx+this.vz*nz;{const p=pos(q*5,this.q);this.x=p[0];this.z=p[1]}if(vn>0){this.vx-=vn*1.25*nx;this.vz-=vn*1.25*nz;const k=1-cl(vn*.045,0,.55);this.vx*=k;this.vz*=k;if(vn>1.5){this.hit=M.min(1,vn/9);this.r-=q*M.min(1.2,vn*.09)*M.sign(vf||1)}}}
