@@ -1,6 +1,6 @@
 # Rally
 
-Jeu de rallye en vue arrière, à jouer à la manette, en écran horizontal. Quatre spéciales de 2 à 2,7 km, une par décor, et quatre couleurs de voiture. Aucune image : tout est fabriqué en code.
+Jeu de rallye en vue arrière, à jouer à la manette, en écran horizontal. Quatre spéciales de 2 à 2,8 km, une par décor, et quatre couleurs de voiture. Aucune image : tout est fabriqué en code.
 
 | Fichier | Rôle |
 |---|---|
@@ -12,8 +12,8 @@ Jeu de rallye en vue arrière, à jouer à la manette, en écran horizontal. Qua
 
 | Décor | Spéciale | À franchir |
 |---|---|---|
-| Savane | Le canyon rouge | bosses, deux gués, arche de pierre, saut du canyon (70 km/h conseillés), grand saut |
-| Forêt | La rivière aux bouleaux | deux sauts, deux ponts de bois, un gué |
+| Savane | Le canyon rouge | bosses, deux gués, passage au fond d'un canyon sous des arches naturelles, grand saut |
+| Forêt | La rivière aux bouleaux | deux sauts, deux petits ponts de bois à une voie, un gué |
 | Montagne | Le col du Vautour | épingles, deux tunnels, un viaduc, deux ravins sans barrière |
 | Neige | Le lac gelé | pont couvert, lac gelé, tunnel, deux sauts |
 
@@ -42,7 +42,7 @@ Télécharger le dépôt (**Code** → **Download ZIP**), le décompresser, puis
 
 Dans `jeu.js` :
 
-- `STG` : les spéciales, chacune une liste de `[longueur en mètres, angle en degrés (positif = gauche), dénivelé en mètres, ouvrage, option]`. Ouvrages : `saut`, `canyon`, `bosses`, `gue`, `pont` (`bois`, `pierre`, `couvert`), `tunnel`, `ravin`, `lac`, `arche` ;
+- `STG` : les spéciales, chacune une liste de `[longueur en mètres, angle en degrés (positif = gauche), dénivelé en mètres, ouvrage, option]`. Ouvrages : `saut`, `bosses`, `gorge`, `gue`, `pont` (`bois`, `pierre`, `couvert`), `tunnel`, `ravin`, `lac` ;
 - `DEC` : les décors et leurs couleurs ;
 - `CARS` : les couleurs de voiture ;
 - `LOOKS` : la caméra et le rendu de l'image.
