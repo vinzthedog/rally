@@ -264,7 +264,7 @@ class Game{
 const GS=[0,9,15,22,29.5,37];
 /* ================= page ================= */
 const list=document.getElementById('list'),msg=document.getElementById('msg'),SC=[];
-list.innerHTML=LOOKS.map(l=>`<section id="look-${l.id}"><div class="st"><canvas id="c-${l.id}" role="img" aria-label="${l.h}, aperçu animé"></canvas><button class="x">Fermer</button></div><div class="row">${Object.keys(DEC).map(d=>`<button data-d="${d}">${DEC[d].n}</button>`).join('')}</div><div class="row">${Object.keys(CARS).map(d=>`<button class="car" data-c="${d}"><i style="background:${css(CARS[d].b)}"></i>${CARS[d].n}</button>`).join('')}</div><div class="row"><button class="big">Voir en plein écran</button><button class="start">Repartir du départ</button><button class="snd">Activer le son</button><button class="pause">Pause</button></div></section>`).join('');
+list.innerHTML=LOOKS.map(l=>`<section id="look-${l.id}"><div class="st"><canvas id="c-${l.id}" role="img" aria-label="${l.h}, aperçu animé"></canvas><button class="x">Fermer</button></div><div class="row">${Object.keys(DEC).map(d=>`<button data-d="${d}">${DEC[d].n}</button>`).join('')}</div><div class="row">${Object.keys(CARS).map(d=>`<button class="car" data-c="${d}"><i style="background:${css(CARS[d].b)}"></i>${CARS[d].n}</button>`).join('')}</div><div class="row"><button class="big">Voir en plein écran</button><button class="start">Repartir du départ</button><button class="snd">Activer le son</button><label class="vol">Volume <input id="volume" type="range" min="0" max="100" step="5"></label><button class="pause">Pause</button></div></section>`).join('');
 /* ================= commandes : manette, clavier, tactile ================= */
 const KEY={},IN={touch:0,pad:null,no:false,prev:{},src:''},stat=document.getElementById('stat');
 const say=t=>{if(stat.textContent!==t)stat.textContent=t};
@@ -276,21 +276,22 @@ function read(){const o={s:0,g:0,b:0,m:0,back:0,start:0,any:0},L=pads(),bt=(p,i)
  if(IN.touch){o.s+=IN.touch;o.g=1}o.s=cl(o.s,-1,1);o.any=o.g>.2||o.b>.2||o.m>.5||M.abs(o.s)>.4||o.start;return o}
 let rum=0;function rumble(g,t){const a=IN.pad?.vibrationActuator;if(!a?.playEffect||t-rum<110)return;const st=M.max(g.hit,g.off&&M.abs(g.vf)>4?.3:0),w=M.max(cl(M.abs(g.vl)/9)*.35,g.off?.35:0);if(st+w<.08)return;rum=t;try{a.playEffect('dual-rumble',{duration:130,strongMagnitude:cl(st),weakMagnitude:cl(w)})?.catch?.(()=>{})}catch(e){}}
 /* ================= son : tout est fabriqué en code ================= */
-let AU=null,WANT=true;try{WANT=localStorage.getItem('rally-son')!=='0'}catch(e){}
+let AU=null,WANT=true,VOL=.6;try{WANT=localStorage.getItem('rally-son')!=='0';const v=parseFloat(localStorage.getItem('rally-volume'));if(v>=0&&v<=1)VOL=v}catch(e){}
 const RPM=[1300,2400,3900,5700],TOP=[11.5,19,27.5,36,45,55];
 const mkBuf=(A,d)=>{const b=A.createBuffer(1,d.length,A.sampleRate);b.getChannelData(0).set(d);return b},
  norm=(d,rms)=>{let e=0;for(const v of d)e+=v*v;const k=rms/M.sqrt(e/d.length||1);for(let i=0;i<d.length;i++)d[i]*=k;return d},
  /* résonateur ; en boucle, on fait deux passages pour que la fin raccorde avec le début */
  reso=(d,o,f,q,g,sr,loop)=>{const w=2*PI*f/sr,R=M.exp(-w/(2*q)),a=2*R*Co(w),b=-R*R,k=(1-R)*2*S(w)*g;let y1=0,y2=0;for(let p=loop?0:1;p<2;p++)for(let i=0;i<d.length;i++){const y=k*d[i]+a*y1+b*y2;y2=y1;y1=y;if(p)o[i]+=y}};
 /* moteur 4 cylindres : une suite d'explosions légèrement inégales, passée dans les résonances de l'échappement */
-function engLoop(A,rpm){const sr=A.sampleRate,T0=120/rpm,N=M.max(10,M.round(1/T0)),n=M.round(T0*N*sr),x=new Float32Array(n),o=new Float32Array(n),cyl=[1,.6,.88,.48];
- for(let c=0;c<N*4;c++){const at=(c+(H(c,rpm)-.5)*.05)/(N*4)*n,am=cyl[c%4]*(.9+.2*H(c,rpm+1)),L=.014*sr|0;for(let k=0;k<L;k++){const t=k/sr;x[((at|0)+k+n)%n]+=am*(M.exp(-t/.0011)*1.5-M.exp(-t/.0034)*.45+(M.random()*2-1)*M.exp(-t/.0032)*.42)}}
- for(const[f,q,g]of[[88,1.6,.9],[176,2,1],[345,2.4,1.5],[620,2.6,1.9],[1150,2.8,2],[2300,2.6,1.7],[3900,2.4,.9]])reso(x,o,f,q,g,sr,1);for(let i=0;i<n;i++)o[i]=o[i]+x[i]*.12;{const e=o.slice(),k=7.5*sr/32000;for(let i=0;i<n;i++)o[i]=e[i]+k*(e[i]-e[(i+n-1)%n])}norm(o,.24);for(let i=0;i<n;i++)o[i]=M.tanh(o[i]*1.6)*.62;return mkBuf(A,o)}
-/* graviers : des milliers de petits grains */
-function gravel(A){const sr=A.sampleRate,n=3*sr|0,o=new Float32Array(n);for(let k=0;k<5200;k++){const at=M.random()*n|0,f=500+M.random()**2*4200,L=(.0015+M.random()*.007)*sr|0,g=M.random()**3,w=2*PI*f/sr;for(let i=0;i<L;i++)o[(at+i)%n]+=g*M.sin(w*i)*(1-i/L)**2}let b=0;for(let i=0;i<n;i++){b=b*.97+(M.random()*2-1)*.03;const e=cl(M.min(i,n-i)/800);o[i]+=b*.5*e}return mkBuf(A,norm(o,.16))}
+function engLoop(A,rpm){const sr=A.sampleRate,T0=120/rpm,N=M.max(10,M.round(1/T0)),n=M.round(T0*N*sr),x=new Float32Array(n),o=new Float32Array(n),cyl=[1,.86,.95,.8];
+ for(let c=0;c<N*4;c++){const at=(c+(H(c,rpm)-.5)*.05)/(N*4)*n,am=cyl[c%4]*(.9+.2*H(c,rpm+1)),L=.014*sr|0;for(let k=0;k<L;k++){const t=k/sr;x[((at|0)+k+n)%n]+=am*(M.exp(-t/.0011)*1.5-M.exp(-t/.0034)*.45+(M.random()*2-1)*M.exp(-t/.0045)*.6)}}
+ for(const[f,q,g]of[[95,.9,1],[190,1,1.1],[380,1.1,1.5],[700,1.2,1.8],[1300,1.3,1.8],[2500,1.3,1.4]])reso(x,o,f,q,g,sr,1);for(let i=0;i<n;i++)o[i]=o[i]+x[i]*.12;{const e=o.slice(),k=7.5*sr/32000;for(let i=0;i<n;i++)o[i]=e[i]+k*(e[i]-e[(i+n-1)%n])}norm(o,.24);for(let i=0;i<n;i++)o[i]=M.tanh(o[i]*2.4)*.5;return mkBuf(A,o)}
+/* graviers : un souffle rugueux. Que du bruit, aucune note, sinon on entend des bulles */
+function gravel(A){const sr=A.sampleRate,n=4*sr|0,o=new Float32Array(n),X=.03*sr|0;let e=0,l=0,h=0,p=0;const k=M.exp(-1/(.0022*sr)),d=1400/sr;const raw=new Float32Array(n+X);for(let i=0;i<n+X;i++){if(M.random()<d)e+=M.random()**4*1.6;e*=k;const w=M.random()*2-1;l+=.42*(w-l);h+=.035*(l-h);p=l-h;raw[i]=p*(.5+M.min(1.6,e))}
+ for(let i=0;i<n;i++){const t=i/X;o[i]=i<X?raw[i]*M.sqrt(t)+raw[n+i]*M.sqrt(1-t):raw[i]}return mkBuf(A,norm(o,.16))}
 const burst=(A,len,fn)=>{const sr=A.sampleRate,d=new Float32Array(len*sr|0);for(let i=0;i<d.length;i++)d[i]=fn(i/sr);return d};
 function synth(A){const G=(v,to)=>{const g=A.createGain();g.gain.value=v;g.connect(to);return g},F=(t,f,q,to)=>{const b=A.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.connect(to);return b},src=(b,to)=>{const q=A.createBufferSource();q.buffer=b;q.loop=true;q.connect(to);q.start(0,M.random()*b.duration*.5);return q};
- const comp=A.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.16;const out=G(.8,A.destination);comp.connect(out);const m=G(0,comp),u={A,m,comp,n:0};
+ const comp=A.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.16;const out=G(VOL**2*.8,A.destination);comp.connect(out);const m=G(0,comp),u={A,m,comp,out};
  /* moteur : quatre régimes enregistrés, fondus entre eux */
  u.eg=G(.5,m);const ws=A.createWaveShaper(),cv=new Float32Array(513);for(let i=0;i<513;i++){const x=i/256-1;cv[i]=M.tanh(x*2.1+.12*x*x)*.72}ws.curve=cv;ws.connect(u.eg);u.ef=F('lowpass',900,.8,ws);u.body=F('peaking',150,1,u.ef);u.body.gain.value=3;u.en=RPM.map(r=>{const g=G(0,u.body);return{g,q:src(engLoop(A,r),g)}});
  /* turbo et sifflement de la boîte */
@@ -298,8 +299,8 @@ function synth(A){const G=(v,to)=>{const g=A.createGain();g.gain.value=v;g.conne
  /* roulement, glisse, vent */
  const gv=gravel(A);u.rg=G(0,m);u.rf=F('lowpass',3000,.4,u.rg);u.r=src(gv,u.rf);u.sg=G(0,m);u.sf=F('bandpass',900,.6,u.sg);u.s=src(gv,u.sf);const nb=new Float32Array(2*A.sampleRate|0);for(let i=0;i<nb.length;i++)nb[i]=M.random()*2-1;const nz=mkBuf(A,nb);u.vg=G(0,m);u.vf=F('lowpass',500,.3,u.vg);src(nz,u.vf);
  /* sons brefs */
- const w=()=>M.random()*2-1;let a=0,b=0;u.B={pop:mkBuf(A,norm(burst(A,.16,t=>{a+=.45*(w()-a);return M.tanh((a*2.4*M.exp(-t/.022)+S(2*PI*(95-150*t)*t)*M.exp(-t/.04))*1.8)}),.2)),blow:mkBuf(A,norm(burst(A,.42,t=>w()*M.min(1,t/.012)*M.exp(-t/.1)*(1+.5*S(2*PI*34*t))),.16)),thud:mkBuf(A,norm(burst(A,.5,t=>{b+=.2*(w()-b);return M.tanh((S(2*PI*(72-55*t)*t)*M.exp(-t/.12)*1.4+b*4*M.exp(-t/.06))*1.4)}),.26)),clack:mkBuf(A,norm(burst(A,.09,t=>(S(2*PI*410*t)+.6*S(2*PI*930*t)+w()*.8)*M.exp(-t/.012)),.12)),
-  stone:[1,2,3].map(k=>mkBuf(A,norm(burst(A,.07,t=>(S(2*PI*(700+k*430)*t)+.5*S(2*PI*(1500+k*610)*t))*M.exp(-t/.009)+w()*M.exp(-t/.002)),.12)))};
+ const w=()=>M.random()*2-1;let a=0,b=0;u.B={pop:mkBuf(A,norm(burst(A,.16,t=>{a+=.45*(w()-a);return M.tanh(a*4.5*(M.exp(-t/.012)+.35*M.exp(-t/.045)))}),.2)),blow:mkBuf(A,norm(burst(A,.42,t=>w()*M.min(1,t/.012)*M.exp(-t/.09)),.16)),thud:mkBuf(A,norm(burst(A,.5,t=>{b+=.2*(w()-b);return M.tanh(b*7*(M.exp(-t/.03)+.4*M.exp(-t/.11)))}),.26)),clack:mkBuf(A,norm(burst(A,.09,t=>w()*M.exp(-t/.005)),.12)),
+  stone:[1,2,3].map(k=>mkBuf(A,norm(burst(A,.05,t=>w()*M.exp(-t/(.0015+k*.0012))),.12)))};
  u.shot=(b,v,rate=1,when=0,f=0)=>{const q=A.createBufferSource(),g=A.createGain();q.buffer=b;q.playbackRate.value=rate;g.gain.value=v;if(f)q.connect(F('bandpass',f,.7,g));else q.connect(g);g.connect(m);q.start(A.currentTime+when)};
  u.rpm=1000;u.boost=0;u.g0=0;u.hit=0;u.gn=1;u.cut=0;return u}
 /* appelé à chaque image : règle tous les sons selon l'état de la voiture */
@@ -312,20 +313,20 @@ function voice(u,g,live){const A=u.A,t=A.currentTime,dt=cl(t-(u.t||t),0,.1);u.t=
  set(u.ef.frequency,650+x*1700+thr*(1900+x*3800),.04);set(u.eg.gain,(.21+.16*x+.29*thr)*(u.cut>0?.25:1),u.cut>0?.012:.04);
  u.boost+=(thr*cl(x*1.6)-u.boost)*(1-M.exp(-dt*(thr>.3?2.4:7)));set(u.to.frequency,3200+u.boost*4300,.05);set(u.tg.gain,u.boost**2*.014,.05);
  /* lever de pied : soupape du turbo et pétarades */
- if(u.g0>.6&&thr<.3&&u.rpm>3400){if(u.b0>.35)u.shot(u.B.blow,.55*u.b0,1,0,2600);const n=2+(M.random()*4|0);for(let k=0;k<n;k++)u.shot(u.B.pop,.35+M.random()*.5,.8+M.random()*.6,.07+k*.09+M.random()*.07)}
+ if(u.g0>.6&&thr<.3&&u.rpm>3400){if(u.b0>.35)u.shot(u.B.blow,.55*u.b0,1,0,2600);const n=1+(M.random()*3|0);for(let k=0;k<n;k++)u.shot(u.B.pop,.2+M.random()*.3,.8+M.random()*.6,.07+k*.09+M.random()*.07)}
  u.g1=(u.g1||0)+(thr-(u.g1||0))*(1-M.exp(-dt*9));u.g0=thr>.6?thr:u.g1>.45?u.g0:0;if(thr<.3)u.g0=0;u.b0=M.max(u.boost,(u.b0||0)-dt*2);
  set(u.w1.frequency,60+v*34);set(u.w2.frequency,90+v*51);set(u.wg.gain,cl(v/30)*(.012+.02*thr));
- const roll=cl(v/32),off=g.off?1.6:1;set(u.r.playbackRate,.55+v/38,.08);set(u.rf.frequency,(snow?700:1500)+v*(snow?45:110),.08);set(u.rg.gain,roll*(snow?.75:.7)*off);
- const sk=cl((sl-1.2)/7+(I.m>.3&&v>3?.45:0)+(I.b>.6&&v>4?.25:0));set(u.s.playbackRate,.45+sl/16+v/70,.06);set(u.sf.frequency,(snow?500:800)+sl*70,.06);set(u.sg.gain,sk*(snow?1.2:1.9),.05);set(u.vf.frequency,250+v*16,.1);set(u.vg.gain,cl(v/42)**2*.12,.1);
+ const roll=cl(v/32),off=g.off?1.6:1;set(u.r.playbackRate,.85+v/110,.08);set(u.rf.frequency,(snow?700:1500)+v*(snow?45:110),.08);set(u.rg.gain,roll*(snow?.75:.7)*off);
+ const sk=cl((sl-1.2)/7+(I.m>.3&&v>3?.45:0)+(I.b>.6&&v>4?.25:0));set(u.s.playbackRate,.8+sl/45,.06);set(u.sf.frequency,(snow?700:1300)+sl*60,.06);set(u.sg.gain,sk*(snow?1.2:1.9),.05);set(u.vf.frequency,250+v*16,.1);set(u.vg.gain,cl(v/42)**2*.12,.1);
  /* cailloux sous la caisse, chocs */
- if(!snow&&M.random()<dt*(roll*5+sk*16)*off)u.shot(u.B.stone[M.random()*3|0],.1+M.random()**2*.4,.7+M.random()*.7);if(g.hit>.15&&g.hit>u.hit+.1)u.shot(u.B.thud,.4+g.hit*.7,.85+M.random()*.3);u.hit=g.hit}
+ if(!snow&&M.random()<dt*(roll*2+sk*6)*off)u.shot(u.B.stone[M.random()*3|0],.05+M.random()**3*.22,.7+M.random()*.7);if(g.hit>.15&&g.hit>u.hit+.1)u.shot(u.B.thud,.4+g.hit*.7,.85+M.random()*.3);u.hit=g.hit}
 function sound(on){if(on&&!AU){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AU=synth(new C())}if(!AU)return;AU.on=on;if(on)AU.A.resume();else AU.m.gain.setTargetAtTime(0,AU.A.currentTime,.05)}
 const hum=(g,live)=>{if(AU?.on)voice(AU,g,live)};
 let ok=true;try{boot()}catch(e){ok=false;msg.textContent='Ce navigateur ne permet pas la 3D (WebGL). Essaie avec Safari ou Chrome à jour.';console.error(e)}
 if(ok){for(const l of LOOKS){const sec=document.getElementById('look-'+l.id),cv=sec.querySelector('canvas'),box=sec.querySelector('.st'),g=new Game(l,cv),o={g,cv,box,vis:0,run:!RM,dirty:1};SC.push(o);
  const sync=()=>{sec.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===g.dec));sec.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===g.car))};sync();sec.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{g.dec=b.dataset.d;o.dirty=1;sync()});sec.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{g.car=b.dataset.c;o.dirty=1;sync()});
  const pb=sec.querySelector('.pause'),ps=()=>pb.textContent=o.run?'Pause':'Lancer';ps();pb.onclick=()=>{o.run=!o.run;ps()};
- sec.querySelector('.start').onclick=e=>{g.ready();o.run=true;ps();o.dirty=1;e.target.blur()};const sb=sec.querySelector('.snd'),sy=()=>sb.textContent=AU?.on?'Couper le son':'Activer le son';sb.onclick=()=>{WANT=!AU?.on;sound(WANT);try{localStorage.setItem('rally-son',WANT?'1':'0')}catch(e){}sy();sb.blur()};for(const n of['pointerup','keydown'])addEventListener(n,e=>{if(WANT&&!AU?.on&&!e.target.closest?.('.snd')){sound(true);sy()}});
+ sec.querySelector('.start').onclick=e=>{g.ready();o.run=true;ps();o.dirty=1;e.target.blur()};const vl=sec.querySelector('#volume');vl.value=VOL*100;vl.oninput=()=>{VOL=vl.value/100;if(AU)AU.out.gain.setTargetAtTime(VOL**2*.8,AU.A.currentTime,.03);try{localStorage.setItem('rally-volume',VOL)}catch(e){}};vl.onchange=()=>vl.blur();const sb=sec.querySelector('.snd'),sy=()=>sb.textContent=AU?.on?'Couper le son':'Activer le son';sb.onclick=()=>{WANT=!AU?.on;sound(WANT);try{localStorage.setItem('rally-son',WANT?'1':'0')}catch(e){}sy();sb.blur()};for(const n of['pointerup','keydown'])addEventListener(n,e=>{if(WANT&&!AU?.on&&!e.target.closest?.('.snd')){sound(true);sy()}});
  const fit=()=>{const w=box.clientWidth,h=box.clientHeight;if(w&&h){g.size(w,h,M.min(devicePixelRatio||1,2));o.dirty=1}};const ro=new ResizeObserver(fit);ro.observe(box);fit();
  const full=on=>{box.classList.toggle('full',on);document.documentElement.style.overflow=on?'hidden':'';SC.forEach(s=>s.hid=on&&s!==o)};o.full=full;sec.querySelector('.big').onclick=()=>full(true);sec.querySelector('.x').onclick=()=>full(false);
  cv.onpointerdown=e=>{const f=box.classList.contains('full')&&innerHeight>innerWidth,r=cv.getBoundingClientRect(),p=f?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;IN.touch=p<.5?1:-1;focus()};
