@@ -21,9 +21,9 @@ button[aria-pressed=true]{background:var(--ink);color:#2b2a26}.big{background:va
 button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
 .vol{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 15px;border-radius:6px;background:var(--deep);font-weight:600;font-size:16px}.vol input{width:120px;height:44px;margin:0;accent-color:var(--go)}
 #med{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;padding:0;margin:10px 0 0;font-weight:600}#med i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:8px}
-.x{display:none;position:absolute;top:74px;right:14px;background:#000a;z-index:2}
+.x{display:none;position:absolute;top:28%;left:14px;background:#000a;z-index:2}
 .full{position:fixed;margin:0;inset:0;z-index:9;border-radius:0;aspect-ratio:auto}
-.full canvas{touch-action:none}.full .x{display:block}
+.full canvas{touch-action:none}.full .x{display:block}.doigt .x{display:none}.full{user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 @media(orientation:portrait){.full{inset:auto;left:100%;top:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}}
 </style></head><body><main>
 <h1>Supermotard, contre-la-montre</h1>
@@ -34,7 +34,9 @@ button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
 <div class="st"><canvas id="jeu" role="img" aria-label="Le jeu : une moto de supermotard sur circuit"></canvas><button class="x">Fermer</button></div>
 <div class="row" id="motos"></div>
 <div class="row"><button class="big">Voir en plein écran</button><button class="start">Repartir du départ</button><button class="gh">Moto fantôme</button><button class="snd">Activer le son</button><label class="vol">Volume <input id="volume" type="range" min="0" max="100" step="5"></label><button class="pause">Pause</button><button class="er">Effacer mon record</button></div>
-<h2>Commandes</h2>
+<h2>Au doigt</h2>
+<p>Touche l'image : le jeu passe en plein écran, à l'horizontale. Pose le pouce gauche n'importe où à gauche et fais-le glisser pour pencher : plus tu glisses loin, plus la moto penche. Le pouce droit tient Gaz, Frein (avant) et Glisse (frein arrière), et peut passer de l'un à l'autre sans se lever. Avec Gaz auto, la moto accélère seule dès que tu ne freines pas.</p>
+<h2>Commandes à la manette et au clavier</h2>
 <table><thead><tr><th></th><th>Manette</th><th>Clavier</th></tr></thead><tbody>
 <tr><th>Pencher la moto</th><td>Stick gauche</td><td>← →</td></tr>
 <tr><th>Accélérer</th><td>RT / R2</td><td>↑</td></tr>
@@ -42,7 +44,7 @@ button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
 <tr><th>Frein arrière (glisse)</th><td>A / croix, ou RB / R1</td><td>Espace</td></tr>
 <tr><th>Se replacer</th><td>Y / triangle</td><td>R</td></tr>
 <tr><th>Recommencer</th><td>Start / Options</td><td>Entrée</td></tr></tbody></table>
-<p>Freine fort en ligne droite avec le frein avant, puis relâche-le en penchant la moto : on ne peut pas freiner et tourner à fond en même temps. Le frein arrière fait glisser la roue pour entrer en travers dans les virages serrés. Sur téléphone sans manette, touche un côté de l'image pour pencher : la moto accélère seule.</p>
+<p>Freine fort en ligne droite avec le frein avant, puis relâche-le en penchant la moto : on ne peut pas freiner et tourner à fond en même temps. Le frein arrière fait glisser la roue pour entrer en travers dans les virages serrés.</p>
 <p><small>Tracé : © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Jeu amateur, sans lien avec le circuit.</small></p>
 </main>
 <script src="../three.min.js"></script>
