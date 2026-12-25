@@ -46,3 +46,9 @@ Dans `jeu.js` :
 - `DEC` : les décors et leurs couleurs ;
 - `CARS` : les couleurs de voiture ;
 - `LOOKS` : la caméra et le rendu de l'image.
+
+## Supermotard
+
+Le dossier `moto/` contient un second jeu : un contre-la-montre en supermotard sur le tracé du circuit Carole. Ouvrir `moto/index.html`.
+
+Tracé : © contributeurs OpenStreetMap, licence ODbL.

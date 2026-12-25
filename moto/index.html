@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Supermotard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2b2a26;--deep:#3b3932;--ink:#f3efe4;--go:#d9b98a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:clamp(20px,4vw,44px) max(16px,3vw) 64px}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.6vw,50px)}h2{font-size:clamp(28px,4vw,38px)}
+p{margin:8px 0 0;max-width:66ch}
+section{margin-top:14px}main>h2{margin-top:36px}table{border-collapse:collapse;margin:10px 0 14px;width:100%;max-width:720px}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid #57544a}thead th{color:var(--go)}tbody th{font-weight:600}section+section{margin-top:clamp(48px,7vw,80px)}
+.st{position:relative;margin-top:16px;aspect-ratio:16/9;background:#4a473e;border-radius:10px;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;padding:0 15px;border:0;border-radius:6px;background:var(--deep);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#2b2a26}.big{background:var(--go);color:#2b2418}
+.car{display:inline-flex;align-items:center;gap:8px}.car i{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px #8a8577}
+button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.vol{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 15px;border-radius:6px;background:var(--deep);font-weight:600;font-size:16px}.vol input{width:120px;height:44px;margin:0;accent-color:var(--go)}
+#med{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;padding:0;margin:10px 0 0;font-weight:600}#med i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:8px}
+.x{display:none;position:absolute;top:74px;right:14px;background:#000a;z-index:2}
+.full{position:fixed;margin:0;inset:0;z-index:9;border-radius:0;aspect-ratio:auto}
+.full canvas{touch-action:none}.full .x{display:block}
+@media(orientation:portrait){.full{inset:auto;left:100%;top:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}}
+</style></head><body><main>
+<h1>Supermotard, contre-la-montre</h1>
+<p>Le tracé du circuit Carole, une moto, un seul but : le meilleur tour. Le premier tour part arrêté, les suivants sont lancés.</p>
+<ul id="med"></ul>
+<p id="stat" role="status">Recherche d'une manette…</p>
+<p id="msg">Fabrication du circuit…</p>
+<div class="st"><canvas id="jeu" role="img" aria-label="Le jeu : une moto de supermotard sur circuit"></canvas><button class="x">Fermer</button></div>
+<div class="row" id="motos"></div>
+<div class="row"><button class="big">Voir en plein écran</button><button class="start">Repartir du départ</button><button class="gh">Moto fantôme</button><button class="snd">Activer le son</button><label class="vol">Volume <input id="volume" type="range" min="0" max="100" step="5"></label><button class="pause">Pause</button><button class="er">Effacer mon record</button></div>
+<h2>Commandes</h2>
+<table><thead><tr><th></th><th>Manette</th><th>Clavier</th></tr></thead><tbody>
+<tr><th>Pencher la moto</th><td>Stick gauche</td><td>← →</td></tr>
+<tr><th>Accélérer</th><td>RT / R2</td><td>↑</td></tr>
+<tr><th>Frein avant</th><td>LT / L2</td><td>↓</td></tr>
+<tr><th>Frein arrière (glisse)</th><td>A / croix, ou RB / R1</td><td>Espace</td></tr>
+<tr><th>Se replacer</th><td>Y / triangle</td><td>R</td></tr>
+<tr><th>Recommencer</th><td>Start / Options</td><td>Entrée</td></tr></tbody></table>
+<p>Freine fort en ligne droite avec le frein avant, puis relâche-le en penchant la moto : on ne peut pas freiner et tourner à fond en même temps. Le frein arrière fait glisser la roue pour entrer en travers dans les virages serrés. Sur téléphone sans manette, touche un côté de l'image pour pencher : la moto accélère seule.</p>
+<p><small>Tracé : © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Jeu amateur, sans lien avec le circuit.</small></p>
+</main>
+<script src="../three.min.js"></script>
+<script src="jeu.js"></script>
+</body></html>
