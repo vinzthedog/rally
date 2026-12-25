@@ -167,7 +167,7 @@ function boot(){RD=new T.WebGLRenderer({antialias:false,powerPreference:'high-pe
 /* ================= jeu ================= */
 /* objectifs, en secondes */
 const MED=[['or','Or',75,'#e2bd5a'],['argent','Argent',80,'#c9ced2'],['bronze','Bronze',88,'#c08552']];
-const GS=[0,11,17.5,24.5,31.5,37.5],SAVE='supermotard-carole-1';
+const GS=[0,11,17.5,24.5,31.5,37.5],SAVE='supermotard-carole-2';
 const fm=t=>{t=M.round(t*1000)/1000;const m=M.floor(t/60);return m+':'+(t-m*60).toFixed(3).padStart(6,'0').replace('.',',')};
 class Game{
  constructor(cv){this.cv=cv;this.c=cv.getContext('2d');this.bike='rouge';this.t=0;this.P=[];this.demo=true;this.best=0;this.bt=null;this.gh=null;this.last=0;this.ghost=true;try{const j=JSON.parse(localStorage.getItem(SAVE));if(j&&j.t>20&&j.bt?.length&&j.gh?.length){this.best=j.t;this.bt=j.bt;this.gh=j.gh}}catch(e){}this.place(LAP-60,20)}
@@ -195,7 +195,7 @@ class Game{
   this.hit*=M.exp(-dt*6);{const f=M.abs(this.v);let g=this.gn;if(g<6&&f>GS[g])g++;else if(g>1&&f<GS[g-1]*.82)g--;this.gn=g}this.rot=(this.rot||0)+this.v*dt/WR;this.rr=(this.rr||0)+this.v*dt/WR*(I.m>.5&&v>4?.25:1+I.g*M.abs(this.sl)*1.4);this.chrono(dt,q0);this.fx(dt)}
  /* chrono : tour lancé, écart en direct, fantôme du meilleur tour */
  chrono(dt,q0){this.cy=wrap2(this.cy+wrap2(this.d+this.sl*.3-this.cy)*M.min(1,dt*5.5));const f=cl(M.abs(this.v)/42);this.cz+=(f-this.cz)*M.min(1,dt*(f>this.cz?1.4:2.6));if(this.demo||!this.run)return;const q=this.q,dq=wrap2((q-q0)/LAP*2*PI)*LAP/2/PI;this.ch+=dt;if(this.msg>0)this.msg-=dt;
-  if(q>LAP*.45&&q<LAP*.55)this.half=1;if(this.rec.length<=this.ch*10)this.rec.push(+this.x.toFixed(2),+this.z.toFixed(2),+this.h.toFixed(3),+this.fi.toFixed(2)),this.rec.n=(this.rec.n||0)+1;
+  if(q>LAP*.45&&q<LAP*.55)this.half=1;if(this.rec.length/4<=this.ch*10)this.rec.push(+this.x.toFixed(2),+this.z.toFixed(2),+this.h.toFixed(3),+this.fi.toFixed(2));
   if(q>=0&&(this.half||q<LAP*.6)){const i=q/10|0;if(this.bq[i]===undefined){this.bq[i]=+this.ch.toFixed(3);if(this.bt&&this.bt[i]!=null&&(this.half||q<LAP*.6))this.dl=this.ch-this.bt[i],this.dq=i}}
   if(dq>0&&q0>LAP*.8&&q<LAP*.2){if(this.half){const over=q/M.max(1,this.v),t=this.ch-over;this.last=t;this.nb=!this.best||t<this.best;this.ld=this.best?t-this.best:null;this.msg=4.5;if(this.nb){this.best=t;this.bt=[...this.bq].map(v=>v??null);this.gh=[...this.rec];try{localStorage.setItem(SAVE,JSON.stringify({t,bt:this.bt,gh:this.gh}))}catch(e){}}this.lap++;this.ch=over}else if(this.ch<20)this.ch=0;this.half=0;this.rec=[];this.bq=[];this.dl=0;this.dq=null}}
  slide(dt){this.cr+=dt;const q0=this.q;this.v=M.max(0,this.v-(this.off===2?11:7.5)*dt);this.sp0*=M.exp(-dt*1.6);this.h=wrap2(this.h+this.sp0*dt*cl(this.v/5));this.fi+=(this.crs*1.36-this.fi)*M.min(1,dt*9);this.x+=this.v*S(this.d)*dt;this.z+=this.v*Co(this.d)*dt;this.q=proj(this.x,this.z,this.q);const u=offs(this.x,this.z,this.q),E=edge(u,this.q)-.5;if(M.abs(u)>E){const p=pos(M.sign(u)*E,this.q);this.x=p[0];this.z=p[1];this.v*=.8}this.hit*=M.exp(-dt*4);this.wh*=.9;this.out*=.9;this.sl=0;this.chrono(dt,q0);this.fx(dt);if(this.cr>2.1){const w=[this.cz];this.place(this.q);this.cz=w[0]}}
@@ -216,7 +216,7 @@ class Game{
  hud(){const c=this.c,k=this.cv.height/450,X=this.cv.width/k,I=this.in;c.save();c.scale(k,k);const kmh=M.round(M.abs(this.v)*3.6),tx=(s,x,y,z,al='left',col='#f4f0e4')=>{c.font=`700 ${z}px "Barlow Condensed",sans-serif`;c.textAlign=al;c.fillStyle='rgba(16,17,20,.6)';c.fillText(s,x+1.4,y+1.8);c.fillStyle=col;c.fillText(s,x,y)},pan=(x,y,w,h,f='rgba(22,24,28,.56)')=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,5);c.fill()};
   /* chronos */
   if(this.demo){tx('Démo',22,42,28);tx('Accélère pour prendre le guidon',22,64,17,'left','#d9d4c6')}else{pan(14,12,186,this.best?92:66);tx(fm(this.ch),26,46,36);tx('Tour '+this.lap,190,32,16,'right','#d9d4c6');if(this.last)tx('Dernier '+fm(this.last),26,68,17,'left','#d9d4c6');else tx('Premier tour, départ arrêté',26,68,15,'left','#d9d4c6');if(this.best)tx('Record '+fm(this.best),26,92,20,'left','#e2bd5a')}
-  if(!this.demo&&this.bt&&this.run&&this.dq!=null&&this.msg<=0){const d=this.dl,g=d<=0;pan(X/2-56,14,112,36,g?'rgba(38,112,66,.86)':'rgba(146,50,40,.86)');tx((g?'−':'+')+M.abs(d).toFixed(2).replace('.',','),X/2,41,27,'center')}
+  if(!this.demo&&this.bt&&this.run&&this.dq!=null&&this.msg<=0){const d=this.dl,g=d<.005;pan(X/2-56,14,112,36,g?'rgba(38,112,66,.86)':'rgba(146,50,40,.86)');tx((g?'−':'+')+M.abs(d).toFixed(2).replace('.',','),X/2,41,27,'center')}
   /* prochain virage */
   {const q=this.q,hz=40+this.v*2.6;let b=null,bd=1e9;for(const t of TURNS){const d=mod(t.a-q,LAP),inn=mod(q-t.a,LAP)<t.b-t.a;if(inn){b=t;bd=0;break}if(d<hz&&d<bd){b=t;bd=d}}if(b){const y=this.demo||!this.bt||this.dq==null?14:56,s=b.d>0?1:-1;pan(X/2-78,y,156,34);c.save();c.translate(X/2-(s>0?58:-58),y+17);c.scale(-s,1);c.strokeStyle='#f4f0e4';c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(-6,10);c.lineTo(-6,-2);c.quadraticCurveTo(-6,-8,0,-8);c.lineTo(7,-8);c.stroke();c.beginPath();c.moveTo(3,-13);c.lineTo(10,-8);c.lineTo(3,-3);c.stroke();c.restore();tx(b.n,X/2+s*8,y+24,21,'center')}}
   /* compteur, rapport, angle */
